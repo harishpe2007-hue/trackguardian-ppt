@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrackGuardian – Thinktanx</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET ─── */
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Outfit',sans-serif;}
+
+/* ─── EXACT PPTX PALETTE ─── */
+:root{
+  --dark:   #1A3A1C;   /* slide 1,2,4,7,9 dark bg */
+  --forest: #2C5F2D;   /* accent green */
+  --moss:   #97BC62;   /* highlight green */
+  --cream:  #F5F5F5;   /* light bg slides */
+  --earth:  #D4A574;   /* warm accent */
+  --orange: #E67E22;
+  --red:    #C0392B;
+  --mid:    #555555;
+  --white:  #FFFFFF;
+  --teal:   #028090;
+}
+
+/* ─── GLOBAL SLIDE SHELL ─── */
+.deck{position:fixed;inset:0;overflow:hidden;}
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  opacity:0;transform:translateY(55px);
+  transition:opacity .6s cubic-bezier(.4,0,.2,1), transform .6s cubic-bezier(.4,0,.2,1);
+  pointer-events:none;will-change:transform,opacity;
+  overflow:hidden;
+}
+.slide.active{opacity:1;transform:translateY(0);pointer-events:all;}
+.slide.gone{opacity:0;transform:translateY(-55px);}
+
+/* ─── ALTERNATING BG SCHEME (matching PPTX) ─── */
+.bg-dark  {background:var(--dark);}
+.bg-cream {background:var(--cream);}
+.bg-forest{background:var(--forest);}
+
+/* ─── HEADER BAND (on every slide) ─── */
+.topbar{
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.42rem 2rem;
+  font-size:.65rem;letter-spacing:.5px;
+}
+.topbar-dark {background:rgba(0,0,0,.25);color:rgba(255,255,255,.45);}
+.topbar-light{background:rgba(44,95,45,.08);color:var(--mid);}
+.topbar .tl{color:var(--moss);font-weight:700;letter-spacing:2px;}
+.topbar-dark .tl{color:var(--moss);}
+.topbar-light .tl{color:var(--forest);}
+.topbar .tr{opacity:.65;}
+
+/* ─── MAIN CONTENT AREA ─── */
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1.2rem 3.8rem 1rem;}
+
+/* ─── FOOTER BAR ─── */
+.footbar{
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.38rem 2rem;font-size:.62rem;
+}
+.footbar-dark {background:rgba(0,0,0,.2);color:rgba(255,255,255,.3);}
+.footbar-light{background:rgba(44,95,45,.06);color:rgba(0,0,0,.3);}
+
+/* ─── SIDE DOTS ─── */
+.dots{position:fixed;left:.9rem;top:50%;transform:translateY(-50%);z-index:200;display:flex;flex-direction:column;gap:.45rem;}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22);cursor:pointer;transition:all .28s;border:1px solid rgba(255,255,255,.1);}
+.dot.on{background:var(--moss);transform:scale(1.45);border-color:var(--moss);}
+.dot.on-light{background:var(--forest);border-color:var(--forest);}
+
+/* ─── NAV BUTTONS ─── */
+.nav{position:fixed;right:1.1rem;z-index:200;display:flex;flex-direction:column;gap:.55rem;top:50%;transform:translateY(-50%);}
+.nbtn{width:2rem;height:2rem;border-radius:50%;border:1px solid rgba(151,188,98,.3);background:rgba(151,188,98,.1);color:var(--moss);font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .22s;}
+.nbtn:hover{background:rgba(151,188,98,.28);border-color:var(--moss);}
+
+/* ─── SLIDE COUNTER ─── */
+.ctr{position:fixed;bottom:.8rem;right:1.3rem;z-index:200;font-size:.62rem;color:rgba(255,255,255,.3);letter-spacing:2px;}
+
+/* ─────────────────────────────────────────
+   SLIDE-SPECIFIC STYLES
+───────────────────────────────────────── */
+
+/* == SLIDE 1: TITLE (dark) == */
+.s1-inner{text-align:center;max-width:760px;}
+.logo-ring{
+  width:68px;height:68px;border-radius:50%;
+  background:linear-gradient(135deg,var(--forest),var(--moss));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;margin:0 auto 1rem;
+  animation:glow 3s ease-in-out infinite;
+  box-shadow:0 0 0 8px rgba(151,188,98,.1);
+}
+@keyframes glow{0%,100%{box-shadow:0 0 0 8px rgba(151,188,98,.08);}50%{box-shadow:0 0 0 16px rgba(151,188,98,.2),0 0 40px rgba(151,188,98,.15);}}
+.main-title{font-family:'Playfair Display',serif;font-size:3.8rem;font-weight:900;line-height:1.08;margin-bottom:.7rem;background:linear-gradient(135deg,#fff 30%,var(--moss));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sub-line{font-size:.95rem;color:rgba(255,255,255,.5);letter-spacing:2.5px;margin-bottom:1.4rem;}
+.tagrow{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;}
+.tag{padding:.3rem .9rem;border:1px solid rgba(151,188,98,.35);border-radius:30px;font-size:.7rem;color:var(--moss);}
+
+/* decorative track lines */
+.track-deco{position:absolute;bottom:0;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,var(--moss) 0px,var(--moss) 18px,transparent 18px,transparent 28px);}
+.track-deco::before{content:'';position:absolute;top:-3px;left:0;right:0;height:2px;background:rgba(151,188,98,.25);}
+
+/* corner accent blobs */
+.blob{position:absolute;border-radius:50%;pointer-events:none;}
+.blob1{width:320px;height:320px;top:-100px;right:-100px;background:radial-gradient(circle,rgba(151,188,98,.06),transparent 70%);}
+.blob2{width:280px;height:280px;bottom:-80px;left:-80px;background:radial-gradient(circle,rgba(212,165,116,.07),transparent 70%);}
+
+/* == SLIDE 2: PROBLEM (cream) == */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:2rem;width:100%;max-width:960px;}
+.slide-label{font-size:.62rem;letter-spacing:4px;text-transform:uppercase;color:var(--forest);font-weight:700;margin-bottom:.45rem;}
+.slide-h{font-family:'Playfair Display',serif;font-size:2.1rem;font-weight:700;color:var(--dark);line-height:1.2;margin-bottom:.9rem;}
+.stat-pill{display:flex;align-items:flex-start;gap:.7rem;background:#fff;border-radius:10px;padding:.75rem .95rem;margin-bottom:.6rem;border-left:4px solid var(--orange);box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.stat-pill .sico{font-size:1.5rem;flex-shrink:0;}
+.stat-pill .stxt h4{font-size:.82rem;font-weight:600;color:var(--dark);}
+.stat-pill .stxt p{font-size:.72rem;color:var(--mid);margin-top:.1rem;}
+.p-item{display:flex;align-items:flex-start;gap:.75rem;background:#fff;border-radius:10px;padding:.7rem .9rem;margin-bottom:.55rem;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.p-item .pico{font-size:1.4rem;flex-shrink:0;}
+.p-item p{font-size:.76rem;color:#444;line-height:1.55;}
+
+/* == SLIDE 3: WHY IT MATTERS (dark) == */
+.why-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;width:100%;max-width:900px;}
+.why-card{background:rgba(255,255,255,.07);border-radius:14px;padding:1.2rem 1.3rem;border:1px solid rgba(151,188,98,.15);transition:all .25s;}
+.why-card:hover{background:rgba(151,188,98,.12);border-color:rgba(151,188,98,.4);transform:translateY(-3px);}
+.why-card .wico{font-size:1.8rem;margin-bottom:.6rem;}
+.why-card h4{font-size:.9rem;font-weight:600;color:var(--moss);margin-bottom:.35rem;}
+.why-card p{font-size:.76rem;color:rgba(255,255,255,.55);line-height:1.55;}
+
+/* == SLIDE 4: SOLUTION (forest green) == */
+.sol-box{background:rgba(255,255,255,.08);border-radius:18px;padding:1.8rem 2rem;max-width:820px;width:100%;border:1px solid rgba(255,255,255,.12);text-align:center;}
+.sol-box .sol-badge{display:inline-block;background:rgba(255,255,255,.12);border-radius:30px;padding:.35rem 1.2rem;font-size:.7rem;letter-spacing:3px;color:rgba(255,255,255,.8);margin-bottom:1rem;text-transform:uppercase;}
+.sol-box h2{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:#fff;margin-bottom:.7rem;}
+.sol-box p{font-size:.85rem;color:rgba(255,255,255,.65);line-height:1.7;margin-bottom:1.3rem;}
+.sol-pills{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;}
+.sol-pill{background:rgba(151,188,98,.2);border:1px solid rgba(151,188,98,.35);border-radius:30px;padding:.35rem 1rem;font-size:.75rem;color:var(--moss);}
+
+/* == SLIDE 5: ARCHITECTURE (cream) == */
+.arch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;width:100%;max-width:960px;}
+.arch-card{background:#fff;border-radius:13px;padding:1.1rem;text-align:center;box-shadow:0 3px 14px rgba(0,0,0,.08);border-top:3px solid var(--moss);transition:all .25s;}
+.arch-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(44,95,45,.15);}
+.arch-card .aco{font-size:1.7rem;margin-bottom:.5rem;}
+.arch-card h4{font-size:.82rem;font-weight:700;color:var(--dark);margin-bottom:.25rem;}
+.arch-card p{font-size:.7rem;color:var(--mid);line-height:1.45;}
+.integrated-row{display:flex;gap:.6rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap;}
+.int-badge{background:rgba(44,95,45,.1);border:1px solid rgba(44,95,45,.2);border-radius:20px;padding:.25rem .75rem;font-size:.68rem;color:var(--forest);font-weight:600;}
+
+/* == SLIDE 6: HOW IT WORKS (dark) == */
+.steps-flow{display:flex;align-items:stretch;gap:0;width:100%;max-width:920px;}
+.step-node{flex:1;background:rgba(255,255,255,.06);border-radius:14px;padding:1.2rem 1rem;text-align:center;border:1px solid rgba(151,188,98,.12);position:relative;transition:all .25s;}
+.step-node:hover{background:rgba(151,188,98,.1);border-color:rgba(151,188,98,.3);}
+.step-arrow{display:flex;align-items:center;padding:0 .3rem;color:rgba(151,188,98,.4);font-size:1.2rem;flex-shrink:0;}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--moss);color:var(--dark);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;margin:0 auto .55rem;}
+.step-node .sico2{font-size:1.6rem;margin-bottom:.4rem;}
+.step-node h4{font-size:.78rem;font-weight:700;color:#fff;margin-bottom:.3rem;}
+.step-node p{font-size:.68rem;color:rgba(255,255,255,.5);line-height:1.42;}
+
+/* == SLIDE 7: ADVANTAGES (cream) == */
+.adv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;width:100%;max-width:960px;}
+.adv-card{background:#fff;border-radius:13px;padding:1.1rem 1.2rem;box-shadow:0 2px 12px rgba(0,0,0,.06);display:flex;align-items:flex-start;gap:.75rem;transition:all .25s;}
+.adv-card:hover{box-shadow:0 6px 20px rgba(44,95,45,.12);transform:translateY(-3px);}
+.adv-card .advo{font-size:1.6rem;flex-shrink:0;}
+.adv-card h4{font-size:.8rem;font-weight:700;color:var(--dark);margin-bottom:.2rem;}
+.adv-card p{font-size:.71rem;color:var(--mid);line-height:1.45;}
+
+/* == SLIDE 8: IMPACT (dark) == */
+.impact-trio{display:flex;gap:1.5rem;margin-bottom:1.5rem;justify-content:center;}
+.imp-card{background:rgba(151,188,98,.1);border:1px solid rgba(151,188,98,.25);border-radius:16px;padding:1.5rem 2rem;text-align:center;min-width:170px;}
+.imp-card .big{font-size:3rem;font-weight:800;color:var(--moss);line-height:1;}
+.imp-card p{font-size:.75rem;color:rgba(255,255,255,.55);margin-top:.4rem;}
+.imp-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;width:100%;max-width:760px;}
+.imp-b{background:rgba(255,255,255,.05);border-radius:12px;padding:.9rem;text-align:center;border:1px solid rgba(255,255,255,.08);}
+.imp-b .bico{font-size:1.4rem;margin-bottom:.3rem;}
+.imp-b h4{font-size:.78rem;font-weight:600;color:#fff;}
+.imp-b p{font-size:.68rem;color:rgba(255,255,255,.45);margin-top:.15rem;line-height:1.4;}
+
+/* == SLIDE 9: SCALABILITY (cream) == */
+.scale-two{display:grid;grid-template-columns:1fr 1fr;gap:2rem;width:100%;max-width:960px;}
+.brow{display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem;}
+.blbl{font-size:.72rem;color:#555;width:110px;flex-shrink:0;}
+.btrk{flex:1;background:rgba(44,95,45,.12);border-radius:8px;height:9px;}
+.bfil{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--forest),var(--moss));}
+.bpct{font-size:.68rem;color:var(--forest);width:2.2rem;}
+
+/* == SLIDE 10: SUSTAINABILITY (dark) == */
+/* reusing adv-grid style with dark version */
+.sust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;width:100%;max-width:960px;}
+.sust-card{background:rgba(255,255,255,.06);border-radius:13px;padding:1.1rem 1.2rem;border:1px solid rgba(151,188,98,.12);transition:all .25s;}
+.sust-card:hover{background:rgba(151,188,98,.1);border-color:rgba(151,188,98,.3);transform:translateY(-3px);}
+.sust-card .sco{font-size:1.6rem;margin-bottom:.45rem;}
+.sust-card h4{font-size:.8rem;font-weight:700;color:var(--moss);margin-bottom:.2rem;}
+.sust-card p{font-size:.71rem;color:rgba(255,255,255,.5);line-height:1.45;}
+
+/* == SLIDE 11: TEAM (dark) == */
+.team-wrap{display:flex;flex-direction:column;align-items:center;width:100%;max-width:900px;}
+.team-badge{background:rgba(151,188,98,.1);border:1px solid rgba(151,188,98,.25);border-radius:12px;padding:.8rem 2rem;text-align:center;margin-bottom:1.3rem;}
+.team-badge strong{color:var(--moss);}
+.team-badge p{font-size:.78rem;color:rgba(255,255,255,.6);}
+.team-badge .temail{font-size:.7rem;color:rgba(255,255,255,.35);margin-top:.25rem;}
+.t4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;width:100%;}
+.tcrd{background:rgba(255,255,255,.06);border-radius:13px;padding:1.2rem;text-align:center;border:1px solid rgba(151,188,98,.12);transition:all .25s;}
+.tcrd:hover{border-color:var(--moss);transform:translateY(-4px);}
+.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--forest),var(--moss));display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto .6rem;}
+.tcrd h4{font-size:.88rem;font-weight:600;color:#fff;}
+.tcrd .role{font-size:.7rem;color:var(--moss);margin:.15rem 0;}
+.tcrd .dept{font-size:.65rem;color:rgba(255,255,255,.35);}
+
+/* track deco repeated */
+.track-bottom{position:absolute;bottom:0;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,var(--moss) 0,var(--moss) 16px,transparent 16px,transparent 26px);}
+</style>
+</head>
+<body>
+
+<!-- DOTS -->
+<div class="dots" id="dots"></div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nbtn" id="btn-up" title="Previous">↑</button>
+  <button class="nbtn" id="btn-dn" title="Next">↓</button>
+</div>
+
+<!-- COUNTER -->
+<div class="ctr" id="ctr">01 / 11</div>
+
+<div class="deck">
+
+<!-- ═══════════════════════════════════════
+     SLIDE 1 — TITLE  (dark bg)
+═══════════════════════════════════════ -->
+<div class="slide bg-dark active" id="s0">
+  <div class="blob blob1"></div><div class="blob blob2"></div>
+  <div class="topbar topbar-dark">
+    <span class="tl">⚡ THINKTANX</span>
+    <span>Suhitha T &nbsp;·&nbsp; Sharvesh M &nbsp;·&nbsp; Harish P &nbsp;·&nbsp; Nithyasre P.S &nbsp;|&nbsp; NallaMuthu Gounder Mahalingam College, Pollachi &nbsp;·&nbsp; BSc CS with AI &amp; ML</span>
+    <span class="tr">suhithakarthika9@gmail.com</span>
+  </div>
+  <div class="body">
+    <div class="s1-inner">
+      <div class="logo-ring">🛤️</div>
+      <div style="font-size:.62rem;letter-spacing:4px;text-transform:uppercase;color:var(--moss);margin-bottom:.55rem;font-weight:700;">Smart Transportation Safety</div>
+      <h1 class="main-title">TrackGuardian</h1>
+      <p class="sub-line">Smart Wildlife Collision Prevention System for Railway Tracks</p>
+      <div class="tagrow">
+        <span class="tag">🌿 Eco-Friendly</span>
+        <span class="tag">🤖 AI-Powered</span>
+        <span class="tag">🚂 Railway Safety</span>
+        <span class="tag">🐘 Wildlife Protection</span>
+      </div>
+    </div>
+  </div>
+  <div class="footbar footbar-dark"><span>01 / 11</span><span>Scroll · Arrow keys · ↑↓ buttons</span></div>
+  <div class="track-bottom"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 2 — PROBLEM STATEMENT  (cream bg)
+═══════════════════════════════════════ -->
+<div class="slide bg-cream" id="s1">
+  <div class="topbar topbar-light">
+    <span class="tl">⚡ THINKTANX</span>
+    <span>Suhitha T &nbsp;·&nbsp; Sharvesh M &nbsp;·&nbsp; Harish P &nbsp;·&nbsp; Nithyasre P.S &nbsp;|&nbsp; NallaMuthu Gounder Mahalingam College, Pollachi &nbsp;·&nbsp; BSc CS with AI &amp; ML</span>
+    <span class="tr">suhithakarthika9@gmail.com</span>
+  </div>
+  <div class="body">
+    <div class="two-col">
+      <div>
+        <div class="slide-label">02 — Problem Statement</div>
+        <h2 class="slide-h">The Crisis on the Tracks</h2>
+        <p style="font-size:.78rem;color:#555;line-height:1.7;margin-bottom:.9rem;">Railway tracks passing through forest and wildlife corridors frequently experience collisions between trains and animals due to the <strong style="color:var(--dark);">absence of an intelligent early warning system</strong> capable of detecting animal movement in real time.</p>
+        <div class="stat-pill"><span class="sico">🐘</span><div class="stxt"><h4>Endangered Species at Risk</h4><p>Death of elephants, deer and other endangered wildlife on forest route tracks</p></div></div>
+        <div class="stat-pill" style="border-left-color:var(--red)"><span class="sico">⚠️</span><div class="stxt"><h4>Passenger Safety Threat</h4><p>High-speed collisions create derailment risks endangering hundreds of passengers</p></div></div>
+        <div class="stat-pill" style="border-left-color:var(--earth)"><span class="sico">📉</span><div class="stxt"><h4>Infrastructure &amp; Economic Loss</h4><p>Railway damage, train delays, and cleanup costs cause significant economic harm</p></div></div>
+      </div>
+      <div>
+        <div class="p-item"><span class="pico">🌲</span><p>Railway tracks passing through <strong>forest and wildlife corridors</strong> cause frequent animal crossings with no automated detection in place.</p></div>
+        <div class="p-item"><span class="pico">🚨</span><p>There is no intelligent early warning system to detect animal movement near tracks <strong>in real time</strong>.</p></div>
+        <div class="p-item"><span class="pico">🛤️</span><p>A critical need exists for a <strong>smart, automated, and scalable</strong> system that prevents wildlife-train collisions effectively.</p></div>
+        <div class="p-item"><span class="pico">🦌</span><p>Endangered species including elephants and deer face the highest risk — with no protection mechanisms on forest railway routes.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="footbar footbar-light"><span>02 / 11</span><span>TrackGuardian — Thinktanx</span></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 3 — WHY PREVENTION MATTERS  (dark)
+═══════════════════════════════════════ -->
+<div class="slide bg-dark" id="s2">
+  <div class="topbar topbar-dark">
+    <span class="tl">⚡ THINKTANX</span>
+    <span>Suhitha T &nbsp;·&nbsp; Sharvesh M &nbsp;·&nbsp; Harish P &nbsp;·&nbsp; Nithyasre P.S &nbsp;|&nbsp; NallaMuthu Gounder Mahalingam College, Pollachi</span>
+    <span class="tr">suhithakarthika9@gmail.com</span>
+  </div>
+  <div class="body">
+    <div style="text-align:center;margin-bottom:1.2rem;max-width:960px;width:100%;">
+      <div style="font-size:.62rem;letter-spacing:4px;text-transform:uppercase;color:var(--moss);font-weight:700;margin-bottom:.45rem;">03 — Why Prevention Matters</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:2.1rem;font-weight:700;color:#fff;line-height:1.2;">Four Critical Reasons to Act</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card"><div class="wico">🦏</div><h4>Wildlife Conservation</h4><p>Deaths rival poaching as a major threat to endangered species — trains kill animals that took decades to reach maturity and cannot be replaced.</p></div>
+      <div class="why-card"><div class="wico">🧑‍🤝‍🧑</div><h4>Human Safety</h4><p>High-speed collisions with large animals create severe derailment risks, endangering hundreds of passengers and railway staff per incident.</p></div>
+      <div class="why-card"><div class="wico">💰</div><h4>Economic Impact</h4><p>Vehicle damage, compensation payouts, track repairs, and cleanup operations cost railways crores of rupees annually — preventable losses.</p></div>
+      <div class="why-card"><div class="wico">⏱️</div><h4>Service Disruption</h4><p>Track closures following collisions delay multiple trains for 12 or more hours, cascading across entire route networks and affecting thousands of passengers.</p></div>
+    </div>
+  </div>
+  <div class="footbar footbar-dark"><span>03 / 11</span><span>TrackGuardian — Thinktanx</span></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 4 — PROPOSED SOLUTION  (forest green)
+═══════════════════════════════════════ -->
+<div class="slide bg-forest" id="s3">
+  <div class="topbar topbar-dark">
+    <span class="tl">⚡ THINKTANX</span>
+    <span>Suhitha T &nbsp;·&nbsp; Sharvesh M &nbsp;·&nbsp; Harish P &nbsp;·&nbsp; Nithyasre P.S &nbsp;|&nbsp; NallaMuthu Gounder Mahalingam College, Pollachi</span>
+    <span class="tr">suhithakarthika9@gmail.com</span>
+  </div>
+  <div class="body">
+    <div class="sol-box">
+      <span class="sol-badge">04 — Proposed Solution</span>
+      <h2>TrackGuardian System</h2>
+      <p>A multi-layer smart detection and alert system that prevents wildlife-train collisions using track-mounted sensors, AI-based camera verification, RF &amp; GSM communication, and safe sound-based animal repelling — integrated into one unified, autonomous system.</p>
+      <div class="sol-pills">
+        <span class="sol-pill">🔩 Vibration + IR + Ultrasonic Sensors</span>
+        <span class="sol-pill">🤖 AI Camera Verification</span>
+        <span class="sol-pill">📡 RF &amp; GSM Communication</span>
+        <span class="sol-pill">🔊 Sound-Based Repelling</span>
+        <span class="sol-pill">📍 GPS Zone Activation</span>
+      </div>
+    </div>
+  </div>
+  <div class="footbar footbar-dark"><span>04 / 11</span><span>TrackGuardian — Thinktanx</span></div>
+  <div class="track-bottom"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 5 — SYSTEM ARCHITECTURE  (cream)
+═══════════════════════════════════════ -->
+<div class="slide bg-cream" id="s4">
+  <div class="topbar topbar-light">
+    <span class="tl">⚡ THINKTANX</span>
+    <span>Suhitha T &nbsp;·&nbsp; Sharvesh M &nbsp;·&nbsp; Harish P &nbsp;·&nbsp; Nithyasre P.S &nbsp;|&nbsp; NallaMuthu Gounder Mahalingam College, Pollachi</span>
+    <span class="tr">suhithakarthika9@gmail.com</span>
+  </div>
+  <div class="body">
+    <div style="text-align:center;margin-bottom:1rem;max-width:960px;width:100%;">
+      <div class="slide-label">05 — System Architecture</div>
+      <h2 class="slide-h" style="color:var(--dark);">Component Overview</h2>
+    </div>
+    <div class="arch-grid">
+      <div class="arch-card"><div class="aco">📳</div><h4>Vibration Sensor</h4><p>Detects track vibration caused by animal weight approaching the railway line</p></div>
+      <div class="arch-card"><div class="aco">🔴</div><h4>IR + Ultrasonic Sensor</h4><p>Infrared crossing detection paired with ultrasonic distance measurement</p></div>
+      <div class="arch-card"><div class="aco">📷</div><h4>AI Camera System</h4><p>Raspberry Pi-powered camera verifies animal species and eliminates false alarms</p></div>
+      <div class="arch-card"><div class="aco">🧠</div><h4>Arduino Controller</h4><p>Central processing unit that receives sensor signals and coordinates the alert decision</p></div>
+      <div class="arch-card"><div class="aco">📡</div><h4>RF + GSM Module</h4><p>Sends simultaneous wireless alerts to the train driver and railway control room</p></div>
+      <div class="arch-card"><div class="aco">📍</div><h4>GPS Module</h4><p>Activates the entire system automatically when the train enters a designated wildlife zone</p></div>
+      <div class="arch-card"><div class="aco">🔊</div><h4>Sound Repelling Device</h4><p>Emits safe frequency-calibrated sound waves to gently move animals away from the track</p></div>
+      <div class="arch-card"><div class="aco">☀️</div><h4>Solar Power Unit</h4><p>Photovoltaic panel enables fully autonomous operation in remote forest areas</p></div>
+    </div>
+    <div class="integrated-row">
+      <span class="int-badge">RF Transmission</span>
+      <span class="int-badge">IoT Monitoring</span>
+      <span class="int-badge">LCD Display</span>
+      <span class="int-badge">Buzzer Alarm</span>
+      <span class="int-badge">Battery Backup</span>
+    </div>
+  </div>
+  <div class="footbar footbar-light"><span>05 / 11</span><span>TrackGuardian — Thinktanx</span></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 6 — HOW IT WORKS  (dark)
+═══════════════════════════════════════ -->
+<div class="slide bg-dark" id="s5">
+  <div class="topbar topbar-dark">
+    <span class="tl">⚡ THINKTANX</span>
+    <span>Suhitha T &nbsp;·&nbsp; Sharvesh M &nbsp;·&nbsp; Harish P &nbsp;·&nbsp; Nithyasre P.S &nbsp;|&nbsp; NallaMuthu Gounder Mahalingam College, Pollachi</span>
+    <span class="tr">suhithakarthika9@gmail.com</span>
+  </div>
+  <div class="body">
+    <div style="text-align:center;margin-bottom:1.2rem;max-width:960px;width:100%;">
+      <div style="font-size:.62rem;letter-spacing:4px;text-transform:uppercase;color:var(--moss);font-weight:700;margin-bottom:.45rem;">06 — How It Works</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:2.1rem;font-weight:700;color:#fff;">7-Step Protection Pipeline</h2>
+    </div>
+    <div class="steps-flow">
+      <div class="step-node"><div class="step-num">1</div><div class="sico2">📳</div><h4>Detection</h4><p>Vibration, IR &amp; Ultrasonic sensors detect animal approach</p></div>
+      <div class="step-arrow">→</div>
+      <div class="step-node"><div class="step-num">2</div><div class="sico2">📷</div><h4>Verification</h4><p>AI camera confirms species — eliminates false alarms</p></div>
+      <div class="step-arrow">→</div>
+      <div class="step-node"><div class="step-num">3</div><div class="sico2">🧠</div><h4>Processing</h4><p>Arduino processes data and decides alert level</p></div>
+      <div class="step-arrow">→</div>
+      <div class="step-node"><div class="step-num">4</div><div class="sico2">📡</div><h4>Alert</h4><p>RF to train; GSM to control room simultaneously</p></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;margin-top:.8rem;gap:0;width:100%;max-width:920px;">
+      <div class="step-node" style="flex:1"><div class="step-num">5</div><div class="sico2">🚨</div><h4>Driver Warning</h4><p>Buzzer &amp; LCD activate — driver reduces speed</p></div>
+      <div class="step-arrow">→</div>
+      <div class="step-node" style="flex:1"><div class="step-num">6</div><div class="sico2">🔊</div><h4>Repelling</h4><p>Safe sound waves move animals away gently</p></div>
+      <div class="step-arrow">→</div>
+      <div class="step-node" style="flex:1;border-color:rgba(151,188,98,.35);background:rgba(151,188,98,.1)"><div class="step-num" style="background:var(--earth)">7</div><div class="sico2">✅</div><h4>Safe Passage</h4><p>Track cleared — accident prevented</p></div>
+    </div>
+  </div>
+  <div class="footbar footbar-dark"><span>06 / 11</span><span>TrackGuardian — Thinktanx</span></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 7 — KEY ADVANTAGES  (cream)
+═══════════════════════════════════════ -->
+<div class="slide bg-cream" id="s6">
+  <div class="topbar topbar-light">
+    <span class="tl">⚡ THINKTANX</span>
+    <span>Suhitha T &nbsp;·&nbsp; Sharvesh M &nbsp;·&nbsp; Harish P &nbsp;·&nbsp; Nithyasre P.S &nbsp;|&nbsp; NallaMuthu Gounder Mahalingam College, Pollachi</span>
+    <span class="tr">suhithakarthika9@gmail.com</span>
+  </div>
+  <div class="body">
+    <div style="text-align:center;margin-bottom:1rem;max-width:960px;width:100%;">
+      <div class="slide-label">07 — Innovation &amp; Uniqueness</div>
+      <h2 class="slide-h" style="color:var(--dark);">What Makes Us Different</h2>
+    </div>
+    <div class="adv-grid">
+      <div class="adv-card"><span class="advo">🔗</span><div><h4>Multi-Layer Hybrid Detection</h4><p>Sensor array plus AI camera confirmation — multi-stage verification eliminates false alarms from vegetation or debris movement.</p></div></div>
+      <div class="adv-card"><span class="advo">📡</span><div><h4>Real-Time Dual Alert</h4><p>Simultaneous alerts to train driver and control room — RF &amp; GSM based, not dependent on WiFi connectivity.</p></div></div>
+      <div class="adv-card"><span class="advo">🔊</span><div><h4>Safe Sound-Based Repelling</h4><p>Non-harmful sound waves gently move animals away — no injury, no panic, fully eco-ethical and legally compliant.</p></div></div>
+      <div class="adv-card"><span class="advo">📶</span><div><h4>No WiFi Dependency</h4><p>Uses RF and GSM for reliable operation in remote forest zones without any internet infrastructure.</p></div></div>
+      <div class="adv-card"><span class="advo">🌐</span><div><h4>Scalable for Large Networks</h4><p>Modular sensor nodes deploy across large railway networks — easily expandable to all high-risk wildlife corridors.</p></div></div>
+      <div class="adv-card"><span class="advo">🔄</span><div><h4>Unified Integrated System</h4><p>Unlike partial solutions, TrackGuardian integrates detection, verification, communication, and prevention into one system.</p></div></div>
+    </div>
+  </div>
+  <div class="footbar footbar-light"><span>07 / 11</span><span>TrackGuardian — Thinktanx</span></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 8 — EXPECTED IMPACT  (dark)
+═══════════════════════════════════════ -->
+<div class="slide bg-dark" id="s7">
+  <div class="topbar topbar-dark">
+    <span class="tl">⚡ THINKTANX</span>
+    <span>Suhitha T &nbsp;·&nbsp; Sharvesh M &nbsp;·&nbsp; Harish P &nbsp;·&nbsp; Nithyasre P.S &nbsp;|&nbsp; NallaMuthu Gounder Mahalingam College, Pollachi</span>
+    <span class="tr">suhithakarthika9@gmail.com</span>
+  </div>
+  <div class="body">
+    <div style="text-align:center;margin-bottom:1.2rem;">
+      <div style="font-size:.62rem;letter-spacing:4px;text-transform:uppercase;color:var(--moss);font-weight:700;margin-bottom:.45rem;">08 — Expected Impact</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:2.1rem;font-weight:700;color:#fff;">Measurable Outcomes</h2>
+    </div>
+    <div class="impact-trio">
+      <div class="imp-card"><div class="big">70%</div><p>Reduction in wildlife-train collision incidents</p></div>
+      <div class="imp-card"><div class="big">100+</div><p>Animal lives saved annually across forest corridors</p></div>
+      <div class="imp-card"><div class="big">₹50L</div><p>Estimated economic savings per year per corridor</p></div>
+    </div>
+    <div class="imp-bottom">
+      <div class="imp-b"><div class="bico">🐾</div><h4>Endangered Species Protected</h4><p>Elephants, deer and other wildlife safeguarded through humane detection</p></div>
+      <div class="imp-b"><div class="bico">🚆</div><h4>Improved Railway Safety</h4><p>Early warnings enable timely speed reduction, protecting passengers and staff</p></div>
+      <div class="imp-b"><div class="bico">🌿</div><h4>Eco-Friendly Infrastructure</h4><p>Promotes sustainable transport that operates in harmony with forest ecosystems</p></div>
+    </div>
+  </div>
+  <div class="footbar footbar-dark"><span>08 / 11</span><span>TrackGuardian — Thinktanx</span></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 9 — SCALABILITY  (cream)
+═══════════════════════════════════════ -->
+<div class="slide bg-cream" id="s8">
+  <div class="topbar topbar-light">
+    <span class="tl">⚡ THINKTANX</span>
+    <span>Suhitha T &nbsp;·&nbsp; Sharvesh M &nbsp;·&nbsp; Harish P &nbsp;·&nbsp; Nithyasre P.S &nbsp;|&nbsp; NallaMuthu Gounder Mahalingam College, Pollachi</span>
+    <span class="tr">suhithakarthika9@gmail.com</span>
+  </div>
+  <div class="body">
+    <div class="scale-two">
+      <div>
+        <div class="slide-label">09 — Scalability</div>
+        <h2 class="slide-h" style="color:var(--dark);">Built to Grow</h2>
+        <p style="font-size:.78rem;color:#555;line-height:1.7;margin-bottom:1rem;">TrackGuardian can be deployed across multiple forest railway zones, is compatible with existing railway communication systems, and its modular design allows easy expansion across different wildlife regions throughout India.</p>
+        <div style="display:flex;flex-direction:column;gap:.6rem;">
+          <div class="adv-card" style="padding:.8rem 1rem;"><span style="font-size:1.3rem;">🗺️</span><div style="margin-left:.6rem;"><h4 style="font-size:.78rem;">Multiple Forest Railway Zones</h4><p>From elephant corridors in Kerala to wildlife zones in the Northeast — any forest segment.</p></div></div>
+          <div class="adv-card" style="padding:.8rem 1rem;"><span style="font-size:1.3rem;">🔗</span><div style="margin-left:.6rem;"><h4 style="font-size:.78rem;">Compatible with Existing Systems</h4><p>Integrates with existing railway communication and signalling infrastructure.</p></div></div>
+          <div class="adv-card" style="padding:.8rem 1rem;"><span style="font-size:1.3rem;">🧩</span><div style="margin-left:.6rem;"><h4 style="font-size:.78rem;">Modular, Adaptable Design</h4><p>Each sensor node operates independently — easy to expand or adapt for any region.</p></div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:center;">
+        <p style="font-size:.65rem;color:#888;margin-bottom:1rem;letter-spacing:2px;text-transform:uppercase;">Deployment Readiness</p>
+        <div class="brow"><span class="blbl">Sensor Layer</span><div class="btrk"><div class="bfil" style="width:92%"></div></div><span class="bpct">92%</span></div>
+        <div class="brow"><span class="blbl">AI Detection</span><div class="btrk"><div class="bfil" style="width:78%"></div></div><span class="bpct">78%</span></div>
+        <div class="brow"><span class="blbl">Alert System</span><div class="btrk"><div class="bfil" style="width:85%"></div></div><span class="bpct">85%</span></div>
+        <div class="brow"><span class="blbl">Repelling</span><div class="btrk"><div class="bfil" style="width:70%"></div></div><span class="bpct">70%</span></div>
+        <div class="brow"><span class="blbl">Solar Power</span><div class="btrk"><div class="bfil" style="width:60%"></div></div><span class="bpct">60%</span></div>
+        <p style="font-size:.68rem;color:#aaa;margin-top:1rem;">Future scope: automatic speed control &amp; migration tracking</p>
+      </div>
+    </div>
+  </div>
+  <div class="footbar footbar-light"><span>09 / 11</span><span>TrackGuardian — Thinktanx</span></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 10 — SUSTAINABILITY  (dark)
+═══════════════════════════════════════ -->
+<div class="slide bg-dark" id="s9">
+  <div class="topbar topbar-dark">
+    <span class="tl">⚡ THINKTANX</span>
+    <span>Suhitha T &nbsp;·&nbsp; Sharvesh M &nbsp;·&nbsp; Harish P &nbsp;·&nbsp; Nithyasre P.S &nbsp;|&nbsp; NallaMuthu Gounder Mahalingam College, Pollachi</span>
+    <span class="tr">suhithakarthika9@gmail.com</span>
+  </div>
+  <div class="body">
+    <div style="text-align:center;margin-bottom:1.1rem;max-width:960px;width:100%;">
+      <div style="font-size:.62rem;letter-spacing:4px;text-transform:uppercase;color:var(--moss);font-weight:700;margin-bottom:.45rem;">10 — Sustainability</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:2.1rem;font-weight:700;color:#fff;">Long-Term Viability</h2>
+    </div>
+    <div class="sust-grid">
+      <div class="sust-card"><div class="sco">☀️</div><h4>Solar-Powered Sensor Nodes</h4><p>Sensor nodes run on solar energy — fully autonomous operation in remote forest areas with no grid connection required.</p></div>
+      <div class="sust-card"><div class="sco">⚡</div><h4>Low Power Consumption</h4><p>System designed for minimal energy use — sensors and microcontrollers operate efficiently on harvested solar power.</p></div>
+      <div class="sust-card"><div class="sco">🌿</div><h4>Long-Term Environmental Conservation</h4><p>Consistent protection of wildlife species generates measurable, lasting environmental benefits over time.</p></div>
+      <div class="sust-card"><div class="sco">🚆</div><h4>Sustainable Transport Infrastructure</h4><p>Supports eco-friendly railway development that operates in balance with natural habitats and sustainability goals.</p></div>
+      <div class="sust-card"><div class="sco">⚖️</div><h4>Reduces Ecological Imbalance</h4><p>By preventing wildlife deaths and habitat disruption, the system actively helps restore ecological balance in forest zones.</p></div>
+      <div class="sust-card"><div class="sco">🏛️</div><h4>Policy &amp; Compliance Aligned</h4><p>Fully aligned with Indian wildlife protection legislation and railway safety mandates — ensuring long-term institutional adoption.</p></div>
+    </div>
+  </div>
+  <div class="footbar footbar-dark"><span>10 / 11</span><span>TrackGuardian — Thinktanx</span></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SLIDE 11 — TEAM  (dark)
+═══════════════════════════════════════ -->
+<div class="slide bg-dark" id="s10">
+  <div class="blob blob1"></div><div class="blob blob2"></div>
+  <div class="topbar topbar-dark">
+    <span class="tl">⚡ THINKTANX</span>
+    <span>NallaMuthu Gounder Mahalingam College, Pollachi &nbsp;|&nbsp; BSc CS with AI &amp; ML</span>
+    <span class="tr">suhithakarthika9@gmail.com</span>
+  </div>
+  <div class="body">
+    <div class="team-wrap">
+      <div style="font-size:.62rem;letter-spacing:4px;text-transform:uppercase;color:var(--moss);font-weight:700;margin-bottom:.45rem;text-align:center;">11 — Team Details</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:2.1rem;font-weight:700;color:#fff;margin-bottom:1rem;text-align:center;">Our Team</h2>
+      <div class="team-badge">
+        <p><strong>Team Name: Thinktanx</strong></p>
+        <p>NallaMuthu Gounder Mahalingam College, Pollachi &nbsp;|&nbsp; <strong>BSc CS with AI &amp; ML</strong></p>
+        <p class="temail">📧 suhithakarthika9@gmail.com</p>
+      </div>
+      <div class="t4">
+        <div class="tcrd"><div class="av">👩‍💻</div><h4>Suhitha T</h4><div class="role">Team Lead</div><div class="dept">BSc CS with AI &amp; ML</div></div>
+        <div class="tcrd"><div class="av">👨‍🔧</div><h4>Sharvesh M</h4><div class="role">Hardware &amp; Sensors</div><div class="dept">BSc CS with AI &amp; ML</div></div>
+        <div class="tcrd"><div class="av">👨‍🔬</div><h4>Harish P</h4><div class="role">AI &amp; Communication</div><div class="dept">BSc CS with AI &amp; ML</div></div>
+        <div class="tcrd"><div class="av">👩‍🎓</div><h4>Nithyasre P.S</h4><div class="role">Research &amp; Documentation</div><div class="dept">BSc CS with AI &amp; ML</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="footbar footbar-dark"><span>11 / 11</span><span>Protecting Wildlife · Ensuring Safety</span></div>
+  <div class="track-bottom"></div>
+</div>
+
+</div><!-- end deck -->
+
+<script>
+(function(){
+  var T=11, cur=0, busy=false;
+  var slides=[], dots=[];
+
+  for(var i=0;i<T;i++) slides.push(document.getElementById('s'+i));
+
+  // build dots
+  var de=document.getElementById('dots');
+  for(var i=0;i<T;i++){
+    var d=document.createElement('div');
+    d.className='dot'+(i===0?' on':'');
+    (function(idx){d.addEventListener('click',function(){go(idx);});})(i);
+    de.appendChild(d); dots.push(d);
+  }
+
+  function go(n){
+    if(n===cur||busy||n<0||n>=T) return;
+    busy=true;
+    var p=cur;
+    slides[p].classList.remove('active');
+    slides[p].classList.add('gone');
+    slides[n].classList.add('active');
+    cur=n;
+    // update dots style based on bg
+    var isDark=slides[n].classList.contains('bg-dark')||slides[n].classList.contains('bg-forest');
+    dots.forEach(function(d,i){
+      d.className='dot'+(i===cur?(isDark?' on':' on-light'):'');
+    });
+    document.getElementById('ctr').textContent=pad(cur+1)+' / '+pad(T);
+    setTimeout(function(){slides[p].classList.remove('gone');busy=false;},680);
+  }
+
+  function pad(n){return n<10?'0'+n:''+n;}
+
+  // wheel
+  var lw=0;
+  window.addEventListener('wheel',function(e){
+    var now=Date.now(); if(now-lw<700)return; lw=now;
+    if(e.deltaY>0)go(cur+1); else go(cur-1);
+  },{passive:true});
+
+  // touch
+  var ty=0;
+  window.addEventListener('touchstart',function(e){ty=e.touches[0].clientY;},{passive:true});
+  window.addEventListener('touchend',function(e){
+    var dy=ty-e.changedTouches[0].clientY;
+    if(Math.abs(dy)>50){if(dy>0)go(cur+1);else go(cur-1);}
+  },{passive:true});
+
+  // keyboard
+  window.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(cur+1);}
+    if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+  });
+
+  // buttons
+  document.getElementById('btn-dn').addEventListener('click',function(){go(cur+1);});
+  document.getElementById('btn-up').addEventListener('click',function(){go(cur-1);});
+})();
+</script>
+</body>
+</html>
